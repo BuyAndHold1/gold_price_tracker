@@ -1,12 +1,17 @@
 import requests
-import tkinter as tk
+import customtkinter as ctk
 from datetime import datetime, timezone, timedelta
 
 API_KEY = "OCNI2GEZJCGKEHT5"
-TIMEZONE_OFFSET = 3  # твой часовой пояс UTC+3
-UPDATE_INTERVAL = 20 * 60 * 1000  # 20 минут в миллисекундах для Tkinter
+TIMEZONE_OFFSET = 3  
+UPDATE_INTERVAL = 20 * 60 * 1000 
 
-# Функция получения цены
+
+
+ctk.set_appearance_mode("dark")
+ctk.set_default_color_theme("blue")
+
+
 def get_gold_price():
     url = "https://www.alphavantage.co/query"
     params = {
@@ -23,34 +28,41 @@ def get_gold_price():
         price = data["price"]
         timestamp = data["timestamp"]
 
-        # переводим в локальное время
+        
         utc_dt = datetime.strptime(timestamp, "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
         local_dt = utc_dt + timedelta(hours=TIMEZONE_OFFSET)
 
-        # обновляем текст на окне
-        price_label.config(text=f"Цена золота (USD): {price}")
-        time_label.config(text=f"Время обновления: {local_dt.strftime('%Y-%m-%d %H:%M:%S')}")
+        price_label.configure(text=f"Цена золота OZ(USD): {price}")
+        time_label.configure(text=f"Время обновления: {local_dt.strftime('%Y-%m-%d %H:%M:%S')}")
     except Exception as e:
-        price_label.config(text="Ошибка получения цены")
-        time_label.config(text=str(e))
+        price_label.configure(text="Ошибка получения цены")
+        time_label.configure(text=str(e))
 
-    # планируем следующее обновление
+    
     root.after(UPDATE_INTERVAL, get_gold_price)
 
-# Создаем окно
-root = tk.Tk()
-root.title("Цена золота (XAU/USD)")
-root.geometry("350x150")
 
-# Метки для отображения цены и времени
-price_label = tk.Label(root, text="Загрузка...", font=("Arial", 16))
-price_label.pack(pady=20)
+root = ctk.CTk()
+root.title("Gold Tracker")
+root.geometry("700x200")
 
-time_label = tk.Label(root, text="", font=("Arial", 10))
-time_label.pack()
 
-# Запускаем первую проверку
+title_label = ctk.CTkLabel(root, text="XAU / USD", font=("Roboto", 14, "bold"))
+title_label.pack(pady=(20, 0))
+
+
+price_label = ctk.CTkLabel(root, text="Загрузка...", font=("Roboto", 32, "bold"))
+price_label.pack(pady=10)
+
+
+time_label = ctk.CTkLabel(root, text="", font=("Roboto", 11), text_color="gray")
+time_label.pack(pady=5)
+
+
+update_button = ctk.CTkButton(root, text="Обновить сейчас", height=30, command=get_gold_price)
+update_button.pack(pady=15)
+
+
 get_gold_price()
-
-# Запускаем GUI
+root.mainloop()
 root.mainloop()
